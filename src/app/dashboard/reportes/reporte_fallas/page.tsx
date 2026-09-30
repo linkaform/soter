@@ -778,15 +778,23 @@ const ReportsPage = () => {
 																			// Si está seleccionada, agrega una clase extra
 																			const isSelected = habitacionSeleccionada === hab.nombre_area_habitacion;
 																			const selectedClass = isSelected ? 'ring-4 ring-blue-500 ring-offset-2' : '';
+																			// Cuartos con más de una inspección en el periodo
+																			const totalInspecciones = Number(hab.total_inspecciones) || 0;
+																			const nombreHab = hab.nombre_area_habitacion || hab.numero_habitacion;
 
 																			return (
 																				<div
 																					key={`${hab.numero_habitacion}-${idx}`}
-																					className={`w-10 h-10 flex items-center justify-center text-sm font-medium rounded cursor-pointer ${boxClass} ${selectedClass}`}
+																					className={`relative w-10 h-10 flex items-center justify-center text-sm font-medium rounded cursor-pointer ${boxClass} ${selectedClass}`}
 																					onClick={() => handleHabitacionClick(hotelSeleccionado, hab.nombre_area_habitacion)}
-																					title={hab.nombre_area_habitacion || hab.numero_habitacion}
+																					title={totalInspecciones > 1 ? `${nombreHab} · ${totalInspecciones} inspecciones en el periodo` : nombreHab}
 																				>
 																					{numero}
+																					{totalInspecciones > 1 && (
+																						<span className="absolute -top-1.5 -right-1.5 min-w-[1.1rem] h-[1.1rem] px-0.5 rounded-full bg-amber-400 text-[0.6rem] font-bold text-black flex items-center justify-center shadow">
+																							×{totalInspecciones}
+																						</span>
+																					)}
 																				</div>
 																			);
 																		})
