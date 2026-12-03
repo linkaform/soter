@@ -3,7 +3,6 @@
 import { ColumnDef } from "@tanstack/react-table";
 import { Button } from "@/components/ui/button";
 import { Eye } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { HabitacionInspeccionadaModal } from "../modals/hab-inspeccionada-modal";
 
 export type HabitacionInspeccionada = {
@@ -13,7 +12,6 @@ export type HabitacionInspeccionada = {
     total_fallas: number;
     nombre_camarista: string;
     created_at: string;
-    grade: number;
 };
 
 export const habitacionesInspeccionadasColumns: ColumnDef<HabitacionInspeccionada>[] = [
@@ -55,14 +53,5 @@ export const habitacionesInspeccionadasColumns: ColumnDef<HabitacionInspeccionad
     {
         accessorKey: "created_at",
         header: "Fecha de inspección",
-    },
-    {
-        accessorKey: "grade",
-        header: "Ponderación (%)",
-        cell: ({ row }) => (
-            <Badge variant="outline" className="text-red-800 bg-red-300 font-semibold rounded-md p-2">
-                {(row.original.grade * 100).toFixed(2)}%
-            </Badge>
-        ),
     },
 ];

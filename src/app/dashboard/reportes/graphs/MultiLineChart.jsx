@@ -72,13 +72,11 @@ const MultiLineChart = ({ data = [] }) => {
           yAxes: [{
             ticks: {
               min: 0,
-              max: 100,
-              stepSize: 10,
-              callback: (value) => value + '%',
+              beginAtZero: true,
             },
             scaleLabel: {
               display: true,
-              labelString: 'Porcentaje',
+              labelString: 'Fallas promedio por inspección',
             },
             gridLines: {
               drawOnChartArea: false,

@@ -34,7 +34,6 @@ import ComentariosFiltrados from "../components/ComentariosFiltrados";
 
 // import { misTickets } from '../data/tickets'
 import { optionsCuatri, optionsCuatriDefecto } from '../data/consts'
-import ProgressBar from "../components/ProgressBar";
 import FallaBadge from "../components/FallaBadge";
 import Multiselect from "multiselect-react-dropdown";
 import { useGetAvancesInspecciones, useGetHoteles, useReportBackgroundCommentsAndImages, useReportBackgroundGraphs, useReportFallas } from "../hooks/useReportFallas";
@@ -47,7 +46,6 @@ import {
 	Check,
 	Flag,
 	Search,
-	Star,
 	Trophy,
 	X,
 } from "lucide-react";
@@ -87,7 +85,7 @@ const ReportsPage = () => {
 	const hoteles = hotelesFallas?.hoteles ?? [];
 	const cards = reportFallas?.cards ?? {};
 	const porcentaje = reportFallas?.porcentaje_propiedades_inspeccionadas ?? 0;
-	const calificacionXHotelGraph = reportBackgroundGraphs?.calificacion_x_hotel_grafica ?? [];
+	const fallasXHotelCuatrimestreGraph = reportBackgroundGraphs?.fallas_x_hotel_grafica ?? [];
 	const tagsFallas = reportFallas?.fallas?.totales ?? [];
 	const fallasXHotelGraph = reportFallas?.fallas?.por_hotel ?? [];
 	const tableHabitacionesInspeccionadas = reportFallas?.table_habitaciones_inspeccionadas ?? [];
@@ -113,26 +111,18 @@ const ReportsPage = () => {
 	});
 	const [activePrincipalTab, setActivePrincipalTab] = useState("principal");
 	// Extrae los máximos de los arreglos para mejorHabitacion
-	const maxGrade = Array.isArray(mejorHabitacion?.grades)
-		? Math.max(...mejorHabitacion.grades)
-		: mejorHabitacion?.grades ?? 0;
-
 	const maxAciertos = Array.isArray(mejorHabitacion?.aciertos)
 		? Math.max(...mejorHabitacion.aciertos)
 		: mejorHabitacion?.aciertos ?? 0;
 
 	const maxFallas = Array.isArray(mejorHabitacion?.fallas)
-		? Math.max(...mejorHabitacion.fallas)
+		? Math.min(...mejorHabitacion.fallas)
 		: mejorHabitacion?.fallas ?? 0;
 
 	const maxInspecciones = Array.isArray(mejorHabitacion?.total_inspecciones)
 		? Math.max(...mejorHabitacion.total_inspecciones)
 		: mejorHabitacion?.total_inspecciones ?? 0;
 	// Extrae los máximos de los arreglos para peorHabitacion
-	const peorGrade = Array.isArray(peorHabitacion?.grades)
-		? Math.max(...peorHabitacion.grades)
-		: peorHabitacion?.grades ?? 0;
-
 	const peorAciertos = Array.isArray(peorHabitacion?.aciertos)
 		? Math.max(...peorHabitacion.aciertos)
 		: peorHabitacion?.aciertos ?? 0;
@@ -168,27 +158,19 @@ const ReportsPage = () => {
 		},
 
 		{
-			icon: <Trophy className="text-sky-600" />,
-			value: ((cards?.grade_max * 100).toFixed(2)).toString(),
-			label: 'Calificacion maxima'
+			icon: <Flag className="text-orange-600" />,
+			value: (cards?.fallas_max ?? 0).toString(),
+			label: 'Máximo de fallas'
 		},
 		{
-			icon: <Flag className="text-orange-600" />,
-			value: ((cards?.grade_min * 100).toFixed(2)).toString(),
-			label: 'Calificacion minima'
+			icon: <Trophy className="text-sky-600" />,
+			value: (cards?.fallas_min ?? 0).toString(),
+			label: 'Mínimo de fallas'
 		},
 		{
 			icon: <ChartLine className="text-black" />,
-			value: ((cards?.grade_avg * 100).toFixed(2)).toString(),
-			label: 'Calificacion promedio'
-		},
-		{
-			icon: <Star className="text-yellow-500" />,
-			value: ((cards?.grade_avg * 100).toFixed(2)).toString(),
-			label:
-				selectedHoteles && selectedHoteles.length > 1
-					? 'Calificacion de los hoteles'
-					: 'Calificacion de hotel'
+			value: (cards?.fallas_avg ?? 0).toString(),
+			label: 'Fallas promedio'
 		}
 	]
 
@@ -604,8 +586,8 @@ const ReportsPage = () => {
 						>
 							<TabsList>
 								<TabsTrigger value="principal">Ranking de Habitaciones</TabsTrigger>
-								<TabsTrigger value="secundaria">Calificacion por Hotel</TabsTrigger>
-								<TabsTrigger value="tercera">Calificacion por Seccion</TabsTrigger>
+								<TabsTrigger value="secundaria">Fallas por Hotel</TabsTrigger>
+								<TabsTrigger value="tercera">Fallas por Sección</TabsTrigger>
 								<TabsTrigger value="cuarta">Avance de Inspecciones</TabsTrigger>
 							</TabsList>
 							<TabsContent value="principal">
@@ -613,11 +595,11 @@ const ReportsPage = () => {
 								<BubbleChart data={bubbleChart} />
 							</TabsContent>
 							<TabsContent value="secundaria">
-								<div className="text-2xl underline my-4">Calificacion por Hotel</div>
-								<MultiLineChart data={calificacionXHotelGraph} />
+								<div className="text-2xl underline my-4">Fallas por Hotel</div>
+								<MultiLineChart data={fallasXHotelCuatrimestreGraph} />
 							</TabsContent>
 							<TabsContent value="tercera">
-								<div className="text-2xl underline my-4">Calificacion por Seccion</div>
+								<div className="text-2xl underline my-4">Fallas por Sección</div>
 								<RadarChart data={radarData} />
 							</TabsContent>
 							<TabsContent value="cuarta">
@@ -854,12 +836,9 @@ const ReportsPage = () => {
 														</div>
 														<div>
 															<div className="bg-gray-200 p-4 rounded-full">
-																{(maxGrade * 100).toFixed(2)}%
+																{maxFallas} fallas
 															</div>
 														</div>
-													</div>
-													<div>
-														<ProgressBar value={maxGrade * 100} color="bg-green-500" />
 													</div>
 												</div>
 												<div className="border p-4 rounded-lg w-full flex flex-col gap-4">
@@ -874,12 +853,9 @@ const ReportsPage = () => {
 														</div>
 														<div>
 															<div className="bg-gray-200 p-4 rounded-full">
-																{(peorGrade * 100).toFixed(2)}%
+																{peorFallas} fallas
 															</div>
 														</div>
-													</div>
-													<div>
-														<ProgressBar value={peorGrade * 100} color="bg-red-500" />
 													</div>
 												</div>
 											</div>

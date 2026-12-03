@@ -65,8 +65,6 @@ export const exportToExcel = (
             'Habitación': habitacion.habitacion || '',
             'Total Fallas': habitacion.total_fallas || 0,
             'Nombre Camarista': habitacion.nombre_camarista || '',
-            'Calificación': habitacion.grade || 0,
-            'Calificación (%)': habitacion.grade ? `${(habitacion.grade * 100).toFixed(1)}%` : '0.0%',
             'Estado': habitacion.total_fallas > 0 ? 'Con Fallas' : 'Sin Fallas',
             'Fecha Creación': formatSafeDate(habitacion.created_at),
         }));
@@ -81,8 +79,6 @@ export const exportToExcel = (
             { width: 15 }, // Habitación
             { width: 15 }, // Total Fallas
             { width: 20 }, // Nombre Camarista
-            { width: 15 }, // Calificación
-            { width: 18 }, // Calificación (%)
             { width: 15 }, // Estado
             { width: 18 }, // Fecha Creación
         ];
@@ -173,11 +169,9 @@ const getStatDescription = (label: string): string => {
         'Habitaciones remodeladas': 'Cantidad de habitaciones que han sido remodeladas',
         'Aciertos (Si)': 'Total de criterios cumplidos satisfactoriamente',
         'Fallas (No)': 'Total de criterios que no cumplieron con los estándares',
-        'Calificacion maxima': 'La calificación más alta obtenida en las inspecciones',
-        'Calificacion minima': 'La calificación más baja obtenida en las inspecciones',
-        'Calificacion promedio': 'Promedio general de todas las calificaciones',
-        'Calificacion de hotel': 'Calificación específica del hotel seleccionado',
-        'Calificacion de los hoteles': 'Calificación promedio de los hoteles seleccionados'
+        'Máximo de fallas': 'Mayor número de fallas en una inspección',
+        'Mínimo de fallas': 'Menor número de fallas en una inspección',
+        'Fallas promedio': 'Promedio de fallas por inspección'
     };
     return descriptions[label] || 'Estadística del reporte de fallas';
 };
